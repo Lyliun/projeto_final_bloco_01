@@ -1,125 +1,96 @@
-import readline from "readline-sync";
+import readlineSync from "readline-sync";
 import { ProdutoServico } from "./src/models/produtoServico";
+import { dadosCriacaoProduto } from "./src/dto/dadosCriacaoProduto";
 
 export class Menu {
-    private servico: ProdutoServico;
 
-    constructor() {
-        this.servico = new ProdutoServico();
-    }
+    private produtoServico = new ProdutoServico();
 
-    iniciar(): void {
-        let opcao = 0;
+    public iniciar(): void {
 
-        do {
-            console.log("\n===== LILY BOTANICA =====");
-            console.log("1 - Cadastrar produto");
-            console.log("2 - Listar produtos");
-            console.log("3 - Buscar produto");
-            console.log("4 - Atualizar produto");
-            console.log("5 - Remover produto");
-            console.log("6 - Sair");
+        while (true) {
 
-            opcao = readline.questionInt("\nEscolha uma opção: ");
+            console.log("\n=== LILIA BOTANICA ===");
+            console.log("1 - Criar Produto");
+            console.log("2 - Listar Produtos");
+            console.log("3 - Buscar Produto por Código");
+            console.log("4 - Remover Produto");
+            console.log("0 - Sair");
+
+            const opcao = readlineSync.question("Escolha uma opcao: ");
 
             switch (opcao) {
-                case 1:
+
+                case "1":
                     this.menuCriarProduto();
                     break;
 
-                case 2:
-                    this.menuListarProdutos();
+                case "2":
+                    console.log(this.produtoServico.listarTodos());
                     break;
 
-                case 3:
-                    this.menuBuscarProduto();
+                case "3":
+                    const codigoBusca = Number(readlineSync.question("Codigo: "));
+                    const encontrado = this.produtoServico.buscarPorCodigo(codigoBusca);
+                    console.log(encontrado ?? "Produto nao encontrado.");
                     break;
 
-                case 4:
-                    this.menuAtualizarProduto();
+                case "4":
+                    const codigoRemover = Number(readlineSync.question("Codigo: "));
+                    const removido = this.produtoServico.removerProduto(codigoRemover);
+                    console.log(removido ? "Produto removido." : "Produto nao encontrado.");
                     break;
 
-                case 5:
-                    this.menuRemoverProduto();
-                    break;
-
-                case 6:
-                    console.log("Saindo do sistema...");
-                    break;
+                case "0":
+                    console.log("Desligando sistema...");
+                    return;
 
                 default:
-                    console.log("Opção inválida! Tente novamente.");
-                    break;
+                    console.log("Opcao invalida.");
             }
-
-        } while (opcao !== 6);
+        }
     }
 
     private menuCriarProduto(): void {
-        const tipo = readline.question("Tipo (planta | suculenta | vaso): ");
-        const codigo = readline.questionInt("Código: ");
-        const nome = readline.question("Nome: ");
-        const preco = readline.questionFloat("Preço: ");
-        const estoque = readline.questionInt("Estoque: ");
+
+        const tipo = readlineSync.question("Tipo do produto: ");
+        const codigo = Number(readlineSync.question("Codigo: "));
+        const nome = readlineSync.question("Nome: ");
+        const preco = Number(readlineSync.question("Preco: "));
+        const estoque = Number(readlineSync.question("Estoque: "));
+
+        let iluminacao: string = "";
+        let clima: string = "";
+        let solo: string = "";
+        let regiao: string = "";
+
+        if (tipo.toLowerCase() === "habitat") {
+            iluminacao = readlineSync.question("Iluminaçao: ");
+            clima = readlineSync.question("Clima: ");
+            solo = readlineSync.question("Solo: ");
+            regiao = readlineSync.question("Regiao: ");
+        }
+
+        const dados: dadosCriacaoProduto = {
+            tipo,
+            codigo,
+            nome,
+            preco,
+            estoque,
+            iluminacao,
+            clima,
+            solo,
+            regiao
+        };
 
         try {
-            this.servico.criarProduto(tipo, codigo, nome, preco, estoque);
-            console.log("Produto cadastrado com sucesso!");
+            this.produtoServico.criarProduto(dados);
+            console.log("Produto criado com sucesso!");
         } catch (e: any) {
             console.log("Erro:", e.message);
         }
     }
-
-    private menuListarProdutos(): void {
-        const lista = this.servico.listarTodos();
-
-        if (lista.length === 0) {
-            console.log("Nenhum produto encontrado.");
-            return;
-        }
-
-        console.log("\n--- LISTA DE PRODUTOS ---");
-        lista.forEach(p => {
-            console.log(`${p.codigo} - ${p.nome} | R$${p.preco} | Estoque: ${p.estoque}`);
-        });
-    }
-
-    private menuBuscarProduto(): void {
-        const codigo = readline.questionInt("Código do produto: ");
-        const produto = this.servico.buscarPorCodigo(codigo);
-
-        if (!produto) {
-            console.log("Produto não encontrado.");
-            return;
-        }
-
-        console.log("\n--- PRODUTO ENCONTRADO ---");
-        console.log(`${produto.codigo} - ${produto.nome}`);
-        console.log(`Preço: R$${produto.preco}`);
-        console.log(`Estoque: ${produto.estoque}`);
-    }
-
-    private menuAtualizarProduto(): void {
-        const codigo = readline.questionInt("Código do produto a atualizar: ");
-        const nome = readline.question("Novo nome (ou deixe vazio): ");
-        const precoStr = readline.question("Novo preço (ou deixe vazio): ");
-        const estoqueStr = readline.question("Novo estoque (ou deixe vazio): ");
-
-        const novosValores: any = {};
-
-        if (nome !== "") novosValores.nome = nome;
-        if (precoStr !== "") novosValores.preco = parseFloat(precoStr);
-        if (estoqueStr !== "") novosValores.estoque = parseInt(estoqueStr);
-
-        const atualizado = this.servico.atualizarProduto(codigo, novosValores);
-
-        console.log(atualizado ? "Produto atualizado!" : "Produto não encontrado.");
-    }
-
-    private menuRemoverProduto(): void {
-        const codigo = readline.questionInt("Código do produto a remover: ");
-        const removido = this.servico.removerProduto(codigo);
-
-        console.log(removido ? "Produto removido!" : "Produto não encontrado.");
-    }
 }
+
+const menu = new Menu();
+menu.iniciar();

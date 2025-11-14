@@ -1,8 +1,9 @@
-import { ProdutoBase } from "./produto"
+import { ProdutoBase } from "./produto";
 import { Planta } from "./planta";
-import { Suculenta } from "./suculenta";
+import { Habitat } from "./habitat";
 import { VasoDecorativo } from "./vasos";
 import { produtoRepository } from "../repository/produtoRepository";
+import { dadosCriacaoProduto } from "../dto/dadosCriacaoProduto";
 
 export class ProdutoServico {
 
@@ -12,13 +13,19 @@ export class ProdutoServico {
         this.repository = new produtoRepository();
     }
 
-    criarProduto(
-        tipo: string,
-        codigo: number,
-        nome: string,
-        preco: number,
-        estoque: number,
-    ): void {
+    criarProduto(dados: dadosCriacaoProduto): void {
+
+        const {
+            tipo,
+            codigo,
+            nome,
+            preco,
+            estoque,
+            iluminacao,
+            clima,
+            solo,
+            regiao
+        } = dados;
 
         let novoProduto: ProdutoBase;
 
@@ -29,16 +36,20 @@ export class ProdutoServico {
                     codigo,
                     nome,
                     preco,
-                    estoque,
+                    estoque
                 );
                 break;
 
-            case "suculenta":
-                novoProduto = new Suculenta(
+            case "habitat":
+                novoProduto = new Habitat(
                     codigo,
                     nome,
                     preco,
                     estoque,
+                    iluminacao ?? "",
+                    clima ?? "",
+                    solo ?? "",
+                    regiao ?? ""
                 );
                 break;
 
@@ -52,7 +63,7 @@ export class ProdutoServico {
                 break;
 
             default:
-                throw new Error("Tipo de produto inválido.");
+                throw new Error("Tipo de produto invalido.");
         }
 
         this.repository.adicionar(novoProduto);
@@ -72,7 +83,6 @@ export class ProdutoServico {
             nome: string;
             preco: number;
             estoque: number;
-            atributoExtra: any;
         }>
     ): boolean {
 
